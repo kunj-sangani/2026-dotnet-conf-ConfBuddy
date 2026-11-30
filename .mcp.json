@@ -1,0 +1,11 @@
+{
+	"mcpServers": {
+		"confbuddy": {
+			"type": "http",
+			"url": "http://localhost:5050/mcp",
+			"tools": [
+				"*"
+			]
+		}
+	}
+}

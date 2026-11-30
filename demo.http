@@ -1,0 +1,57 @@
+### ─────────────────────────────────────────────────────────────────────────────
+### ConfBuddy — raw MCP 2026-07-28 over HTTP (open in VS Code REST Client or Visual Studio)
+### Point: NO initialize handshake, NO Mcp-Session-Id. Every request stands alone.
+### ─────────────────────────────────────────────────────────────────────────────
+
+@mcp = http://localhost:5050/mcp
+@meta = "_meta": { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": { "name": "rest-client", "version": "1.0" }, "io.modelcontextprotocol/clientCapabilities": {} }
+
+### 1) Discover the server (replaces initialize)
+POST {{mcp}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: server/discover
+
+{ "jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": { {{meta}} } }
+
+### 2) List tools — look for "x-mcp-header" on get_event_info's "city" parameter
+POST {{mcp}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/list
+
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": { {{meta}} } }
+
+### 3) Call a tool. A gateway can route on these headers without reading the body.
+POST {{mcp}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_event_info
+Mcp-Param-City: pune
+
+{ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "get_event_info", "arguments": { "city": "pune" }, {{meta}} } }
+
+### 4) Lie in the header → server rejects it (body is authoritative: HeaderMismatch)
+POST {{mcp}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_event_info
+Mcp-Param-City: mumbai
+
+{ "jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": { "name": "get_event_info", "arguments": { "city": "pune" }, {{meta}} } }
+
+### 5) MRTR on the wire: call order_lunch → response has resultType "input_required" + requestState
+POST {{mcp}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: order_lunch
+
+{ "jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": { "name": "order_lunch", "arguments": {}, {{meta}} } }

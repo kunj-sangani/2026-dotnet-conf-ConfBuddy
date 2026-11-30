@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/ConfBuddy.Server/ConfBuddy.Server.csproj" />
+  <Project Path="src/ConfBuddy.Agent/ConfBuddy.Agent.csproj" />
+</Solution>
